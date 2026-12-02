@@ -5,6 +5,7 @@ import { GameMap } from '../map/Map.js';
 import { Yuliya } from '../entities/Yuliya.js';
 import { HappyMeal } from '../entities/HappyMeal.js';
 import { createBackground } from '../utils/Background.js';
+import { connectionManager } from '../managers/connectionManager.js';
 export class RunScene extends Phaser.Scene {
 
     constructor() {
@@ -284,6 +285,12 @@ createBackground(this);
     }
 
 update() {
+
+    if (!connectionManager.live){
+        this.physics.pause();
+    } else{
+        this.physics.resume();
+    }
 
     if (this.gameFinished) return;
 

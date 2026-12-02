@@ -4,10 +4,15 @@ import path from 'path';
 import {createConnectionServices} from './services/connectionServices.js';
 import {createConnectionController} from './controllers/connectionController.js';
 import {createConnectionRouter} from './routes/connection.js';
+import { createTimeController } from './controllers/timeController.js';
+import { createTimeRoutes } from './routes/time.js';
 
 const connectionService = createConnectionServices();
 const connectionController = createConnectionController(connectionService);
 const connectionRoutes = createConnectionRouter(connectionController);
+
+const timeController = createTimeController();
+const timeRoutes = createTimeRoutes(timeController);
 
 // Instance of Express application
 const app = express();
@@ -20,6 +25,7 @@ app.set('json spaces', 2);
 app.use(express.static(path.join(import.meta.dirname, '..', '..', 'dist')));
 
 app.use('/api/connected', connectionRoutes)
+app.use('/api/time', timeRoutes);
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {
