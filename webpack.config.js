@@ -4,7 +4,7 @@ const CopyWebpackPlugin = require('copy-webpack-plugin');
 
 module.exports = {
   // Application entry point
-  entry: './src/index.js',
+  entry: './src/client/index.js',
 
   // Where the generated bundle is saved
   output: {

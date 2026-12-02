@@ -7,25 +7,35 @@ export class Yuliya {
 
         this.scene = scene;
 
+        this.sprite = scene.physics.add.sprite(
+            x,
+            y,
+            'yuli1'
+        );
+this.sprite.setScale(0.3);
         // Dirección fija de disparo
         this.direction = direction;
-
+       
+            this.sprite.setFlipX(direction.x<0);
         // Configuración del enemigo
         this.fireRate = options.fireRate ?? 2000;
         this.projectileSpeed = options.projectileSpeed ?? 350;
         this.slowDuration = options.slowDuration ?? 2000;
         this.slowMultiplier = options.slowMultiplier ?? 0.5;
 
-        // Crear enemigo
-        this.sprite = scene.add.rectangle(
-            x, y, 45, 35, 0x8844ff
-        );
+        
 
         scene.physics.add.existing(this.sprite);
 
         // Mantenerlo suspendido
         this.sprite.body.setAllowGravity(false);
         this.sprite.body.setImmovable(true);
+
+        // Sonido de disparo
+        this.shootSound = scene.sound.add('Disparo', {
+            loop: false,
+            volume: 0.1
+        });
 
         // Disparo automático
         this.fireEvent = scene.time.addEvent({
@@ -34,8 +44,17 @@ export class Yuliya {
             callbackScope: this,
             loop: true
         });
+ this.sprite.anims.play('yuli', true)
+        const body = this.sprite.body;
+        body.setAllowGravity(false);
+        this.shoot = scene.sound.add('Disparo', {
+    loop: false,
+    volume: 1
+});
 
     }
+
+    
 
     shoot() {
 
@@ -60,7 +79,7 @@ export class Yuliya {
                 slowMultiplier: this.slowMultiplier
             }
         );
-
+        this.shootSound.play();
     }
 
     destroy() {

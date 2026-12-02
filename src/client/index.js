@@ -1,21 +1,26 @@
 import Phaser from 'phaser';
-import { GameScene } from './scenes/GameScene.js';
+
 import { MenuScene } from './scenes/MenuScene.js';
 import { PauseScene } from './scenes/PauseScene.js';
 import { RunScene } from './scenes/RunScene.js';
-
+import { TutorialScene } from './scenes/TutorialScene';
+import { AjustesScene } from './scenes/AjustesScene.js';
 const config = {
     type: Phaser.AUTO,      // WebGL if available; otherwise, Canvas
-    scale: {
-        mode: Phaser.Scale.RESIZE
-    },
+
+scale: {
+    mode: Phaser.Scale.FIT,
+    autoCenter: Phaser.Scale.CENTER_BOTH,
+    width: 1200,
+    height: 700
+},
     physics: {
         default: 'arcade',
         arcade: {
             gravity: { y: 900 }
         }
     },
-    scene: [MenuScene, GameScene, PauseScene, RunScene]      // The first scene starts automatically
+    scene: [MenuScene, PauseScene, RunScene, TutorialScene, AjustesScene]      // The first scene starts automatically
 };
 
 const game = new Phaser.Game(config);

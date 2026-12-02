@@ -6,7 +6,11 @@ export class PauseScene extends Phaser.Scene {
     constructor() {
         super('PauseScene');
     }
-
+    preload()
+    {
+        this.load.audio('Click', '/assets/audio/Fairy_Lab_Run__Click.wav');
+        this.load.audio('PasarR', '/assets/audio/Fairy_Lab_Run__PasarRaton.wav');
+    }
     create() {
 
         const width = this.scale.width;
@@ -40,8 +44,11 @@ export class PauseScene extends Phaser.Scene {
             height / 2,
             'CONTINUAR',
             () => {
+                const runScene = this.scene.get('RunScene');
+                runScene.sound.resumeAll();
                 this.scene.stop();
                 this.scene.resume('RunScene');
+                runScene.sound.play('Click', { volume: 0.1 });
             }
         );
 
@@ -51,7 +58,10 @@ export class PauseScene extends Phaser.Scene {
             height / 2 + 80,
             'MENÚ PRINCIPAL',
             () => {
+                this.sound.play('Click', { volume: 0.1 });
                 this.scene.stop('RunScene');
+                this.sound.stopAll();
+                this.scene.stop();
                 this.scene.start('MenuScene');
             }
         );
@@ -79,6 +89,7 @@ export class PauseScene extends Phaser.Scene {
         .setInteractive({ useHandCursor: true });
 
         button.on('pointerover', () => {
+            this.sound.play('PasarR', { volume: 0.5 });
             button.setStyle({ color: '#ffff00' });
         });
 
@@ -96,8 +107,11 @@ export class PauseScene extends Phaser.Scene {
             Phaser.Input.Keyboard.JustDown(this.pauseKeys.escape) ||
             Phaser.Input.Keyboard.JustDown(this.pauseKeys.p)
         ) {
+            const runScene = this.scene.get('RunScene');
+            runScene.sound.resumeAll();
             this.scene.stop();
             this.scene.resume('RunScene');
+            runScene.sound.play('Click', { volume: 0.1 });
         }
     }
 }
