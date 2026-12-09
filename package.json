@@ -13,7 +13,8 @@
   "license": "ISC",
   "dependencies": {
     "phaser": "^3.88.2",
-    "serve": "^14.2.6"
+    "serve": "^14.2.6",
+    "ws": "^8.23.1"
   },
   "devDependencies": {
     "copy-webpack-plugin": "^14.0.0",

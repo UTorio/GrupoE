@@ -1,6 +1,9 @@
 import express from 'express';
 import path from 'path';
 
+import {createServer}  from 'http';
+//aqui falta algo
+
 import {createConnectionServices} from './services/connectionServices.js';
 import {createConnectionController} from './controllers/connectionController.js';
 import {createConnectionRouter} from './routes/connection.js';
@@ -32,6 +35,9 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
-app.listen(8080, () => {
+const server = createServer(app);
+//por aqui hay q cambiar algo tmb
+
+server.listen(8080, () => {
   console.log('Server running on http://localhost:8080');
 });
