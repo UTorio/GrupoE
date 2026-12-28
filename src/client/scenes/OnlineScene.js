@@ -106,7 +106,7 @@ codeElement.addEventListener('pointerdown', (event) => {
         this.connectionText = this.add.text(20, 20, '', {
             fontSize: '18px',
             color: '#00ff00'
-        }).setVisible(false);
+        })
 
         // Crear sala
         this.createButton = this.add.text(
@@ -291,7 +291,6 @@ codeElement.addEventListener('pointerdown', (event) => {
 
         this.playersText.setVisible(true);
 
-        this.connectionText.setVisible(true);
 
         this.showPlayers(room);
 
