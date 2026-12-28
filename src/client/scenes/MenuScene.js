@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { createBackground } from '../utils/Background.js';
-
+import { connectionManager } from '../managers/connectionManager.js';
 
 
 
@@ -21,7 +21,7 @@ preload()
 
 
     create() {
-        
+      
             createBackground(this);
         this.add.image(600, 150, 'FLR')
         .setOrigin(0.5)
@@ -150,6 +150,7 @@ const localBtn = this.add.text(width / 2, height * 0.35, 'Local Play', {
     .on('pointerout', () => localBtn.setStyle({ color: '#00ff00' }))
     .on('pointerdown', () => {
     this.sound.play('Click', { volume: 0.1 });
+    connectionManager.setLocalMode(true);
     this.startGame();
     });
 
@@ -167,6 +168,7 @@ const onlineBtn = this.add.text(width / 2, height * 0.425, 'Online', {
     .on('pointerdown', () => {
         this.sound.play('Click', { volume: 0.1 });
         this.scene.start('OnlineScene');
+        connectionManager.setLocalMode(false);
     });
 
 
