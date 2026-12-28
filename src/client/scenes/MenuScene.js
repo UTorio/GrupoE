@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import { createBackground } from '../utils/Background';
+import { createBackground } from '../utils/Background.js';
+import { connectionManager } from '../managers/connectionManager.js';
 
 
 
@@ -20,6 +21,7 @@ preload()
 
 
     create() {
+        
             createBackground(this);
         this.add.image(600, 150, 'FLR')
         .setOrigin(0.5)
@@ -27,6 +29,27 @@ preload()
 
       const width = this.scale.width;
 const height = this.scale.height;
+
+
+// Campo para introducir el nickname
+this.nicknameInput = this.add.dom(
+    width / 2,
+    height * 0.18
+).createFromHTML(`
+    <input
+        type="text"
+        id="nickname"
+        placeholder="Introduce tu nickname"
+        maxlength="16"
+        style="
+            font-size: 20px;
+            padding: 8px;
+            width: 220px;
+            text-align: center;
+        "
+    >
+`);
+
 
 const colors = {
     p1: { h: 190, s: 83, v: 76 },
@@ -130,6 +153,24 @@ const localBtn = this.add.text(width / 2, height * 0.35, 'Local Play', {
     this.startGame();
     });
 
+//online
+const onlineBtn = this.add.text(width / 2, height * 0.425, 'Online', {
+    fontSize: '32px',
+    color: '#00ff00'
+}).setOrigin(0.5)
+    .setInteractive({ useHandCursor: true })
+    .on('pointerover', () => {
+        this.sound.play('PasarR', { volume: 0.5 });
+        onlineBtn.setStyle({ color: '#ffff00' });
+    })
+    .on('pointerout', () => onlineBtn.setStyle({ color: '#00ff00' }))
+    .on('pointerdown', () => {
+        this.sound.play('Click', { volume: 0.1 });
+        this.scene.start('OnlineScene');
+    });
+
+
+
 // Tutorial
 const tutorialBtn = this.add.text(width / 2, height * 0.50, 'Tutorial', {
     fontSize: '32px',
@@ -172,7 +213,26 @@ this.backgroundMusic = this.sound.add('Main', {
 if (!this.backgroundMusic.isPlaying) {
     this.backgroundMusic.play();
 }
+this.time.addEvent({
+    delay: 500,
+    loop: true,
+    callback: () => {
+        if (connectionManager.live) {
+            this.connectionText.setText('Servidor: Conectado');
+            this.connectionText.setColor('#00ff00');
+
+            this.playersText.setText(
+                `Jugadores conectados: ${connectionManager.connected}`
+            );
+        } else {
+            this.connectionText.setText('Servidor: Desconectado');
+            this.connectionText.setColor('#ff0000');
+
+            this.playersText.setText('Jugadores conectados: --');
+        }
     }
+});    
+}
 
     startGame()
     {

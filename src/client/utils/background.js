@@ -1,4 +1,5 @@
-import { RunScene } from "../scenes/RunScene";
+
+import { RunScene } from "../scenes/RunScene.js";
 
 export function createBackground(scene) {
 

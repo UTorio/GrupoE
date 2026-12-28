@@ -38,7 +38,13 @@ new CopyWebpackPlugin({
     compress: true,
     port: 3000,
     open: true, // Opens the browser automatically
-    hot: true
+    hot: true,
+      proxy: [
+        {
+            context: ['/api'],
+            target: 'http://localhost:8080'
+        }
+    ]
   },
 
   // Use polling to detect changes (virtualized environments don't emit file events)

@@ -5,9 +5,12 @@ import { PauseScene } from './scenes/PauseScene.js';
 import { RunScene } from './scenes/RunScene.js';
 import { TutorialScene } from './scenes/TutorialScene.js';
 import { AjustesScene } from './scenes/AjustesScene.js';
+import { OnlineScene } from './scenes/OnlineScene.js';
 const config = {
     type: Phaser.AUTO,      // WebGL if available; otherwise, Canvas
-
+dom: {
+    createContainer: true
+},
 scale: {
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,
@@ -20,7 +23,7 @@ scale: {
             gravity: { y: 900 }
         }
     },
-    scene: [MenuScene, PauseScene, RunScene, TutorialScene, AjustesScene]      // The first scene starts automatically
+    scene: [MenuScene, PauseScene, RunScene, TutorialScene, AjustesScene, OnlineScene]      // The first scene starts automatically
 };
 
 const game = new Phaser.Game(config);
