@@ -1,11 +1,31 @@
-export function CreateConnectionServices(){
-    const session = new Map();
-    
-    function updateConnection(sessionId){
-        const now = Date.now();
-        session.set(sessionId, now);
+export function createConnectionServices() {
 
-        return session.size
+    const connectedUsers = new Map();
+
+    function updateConnection(sessionId) {
+
+        const now = Date.now();
+
+        connectedUsers.set(sessionId, now);
+
+        return connectedUsers.size;
     }
-    return {updateConnection}
+
+    function removeInactiveUsers() {
+
+        const now = Date.now();
+
+        connectedUsers.forEach((lastSeen, sessionId) => {
+
+            if (now - lastSeen > 10000) {
+                connectedUsers.delete(sessionId);
+                console.log('Cliente desconectado:', sessionId);
+            }
+
+        });
+    }
+
+    setInterval(removeInactiveUsers, 2000);
+
+    return { updateConnection };
 }

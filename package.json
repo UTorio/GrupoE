@@ -1,6 +1,7 @@
 {
   "name": "jergamebase",
   "version": "1.0.0",
+  "type": "module",
   "description": "",
   "scripts": {
     "build": "webpack --mode production",
@@ -12,6 +13,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "express": "^5.3.0",
     "phaser": "^3.88.2",
     "serve": "^14.2.6",
     "ws": "^8.23.1"
