@@ -45,7 +45,9 @@ nicknameElement.addEventListener('pointerdown', (event) => {
     nicknameElement.focus();
 });
 
-
+console.log('Input:', nicknameElement);
+console.log('DOM container:', this.game.domContainer);
+console.log('Active element:', document.activeElement);
 // Campo de código de sala
 this.codeInput = this.add.dom(
     width / 2,
