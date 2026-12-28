@@ -2,6 +2,7 @@
 import Phaser from 'phaser';
 import { createBackground } from '../utils/Background.js';
 import { connectionManager } from '../managers/connectionManager.js';
+
 export class OnlineScene extends Phaser.Scene {
 
     constructor() {
@@ -15,28 +16,100 @@ export class OnlineScene extends Phaser.Scene {
         const width = this.scale.width;
         const height = this.scale.height;
 
+        this.currentRoom = null;
+
         // Título
-        this.add.text(width / 2, height * 0.18, 'MODO ONLINE', {
+        this.add.text(width / 2, height * 0.12, 'MODO ONLINE', {
             fontSize: '42px',
             color: '#ffffff'
         }).setOrigin(0.5);
-        
-        this.connectionText = this.add.text(20, 20, 'Servidor: Conectado', {
-    fontSize: '18px',
-    color: '#00ff00'
+
+   // Campo de nickname
+this.nicknameInput = this.add.dom(
+    width / 2,
+    height * 0.25
+).createFromHTML(`
+    <input
+        id="nickname"
+        type="text"
+        maxlength="16"
+        placeholder="Tu nickname"
+        style="font-size: 20px; padding: 8px; width: 220px; text-align: center;"
+    >
+`);
+
+const nicknameElement = this.nicknameInput.node.querySelector('#nickname');
+
+nicknameElement.addEventListener('pointerdown', (event) => {
+    event.stopPropagation();
+    nicknameElement.focus();
 });
 
-this.playersText = this.add.text(20, 45, 'Jugadores conectados: 0', {
-    fontSize: '18px',
-    color: '#ffffff'
-});
 
-this.connectionText.setVisible(false);
-this.playersText.setVisible(false);
-        // Crear sala
-        const createButton = this.add.text(
+// Campo de código de sala
+this.codeInput = this.add.dom(
+    width / 2,
+    height * 0.55
+).createFromHTML(`
+    <input
+        id="room-code"
+        type="text"
+        maxlength="5"
+        placeholder="Código de sala"
+        style="font-size: 20px; padding: 8px; width: 220px; text-align: center;"
+    >
+`);
+
+const codeElement = this.codeInput.node.querySelector('#room-code');
+
+codeElement.addEventListener('pointerdown', (event) => {
+    event.stopPropagation();
+    codeElement.focus();
+});
+        // Mensajes
+        this.messageText = this.add.text(
             width / 2,
-            height * 0.40,
+            height * 0.68,
+            '',
+            {
+                fontSize: '20px',
+                color: '#ffffff',
+                align: 'center'
+            }
+        ).setOrigin(0.5);
+
+        // Información de la sala
+        this.roomCodeText = this.add.text(
+            width / 2,
+            height * 0.30,
+            '',
+            {
+                fontSize: '28px',
+                color: '#ffff00'
+            }
+        ).setOrigin(0.5).setVisible(false);
+
+        this.playersText = this.add.text(
+            width / 2,
+            height * 0.43,
+            '',
+            {
+                fontSize: '20px',
+                color: '#ffffff',
+                align: 'center'
+            }
+        ).setOrigin(0.5).setVisible(false);
+
+        // Estado de conexión: solo visible dentro de una sala
+        this.connectionText = this.add.text(20, 20, '', {
+            fontSize: '18px',
+            color: '#00ff00'
+        }).setVisible(false);
+
+        // Crear sala
+        this.createButton = this.add.text(
+            width / 2,
+            height * 0.38,
             'Crear sala',
             {
                 fontSize: '32px',
@@ -45,22 +118,22 @@ this.playersText.setVisible(false);
         ).setOrigin(0.5)
             .setInteractive({ useHandCursor: true });
 
-        createButton.on('pointerover', () => {
-            createButton.setStyle({ color: '#ffff00' });
+        this.createButton.on('pointerover', () => {
+            this.createButton.setStyle({ color: '#ffff00' });
         });
 
-        createButton.on('pointerout', () => {
-            createButton.setStyle({ color: '#00ff00' });
+        this.createButton.on('pointerout', () => {
+            this.createButton.setStyle({ color: '#00ff00' });
         });
 
-        createButton.on('pointerdown', () => {
-            console.log('Crear sala');
+        this.createButton.on('pointerdown', () => {
+            this.createRoom();
         });
 
         // Unirse a sala
-        const joinButton = this.add.text(
+        this.joinButton = this.add.text(
             width / 2,
-            height * 0.55,
+            height * 0.62,
             'Unirse a sala',
             {
                 fontSize: '32px',
@@ -69,20 +142,20 @@ this.playersText.setVisible(false);
         ).setOrigin(0.5)
             .setInteractive({ useHandCursor: true });
 
-        joinButton.on('pointerover', () => {
-            joinButton.setStyle({ color: '#ffff00' });
+        this.joinButton.on('pointerover', () => {
+            this.joinButton.setStyle({ color: '#ffff00' });
         });
 
-        joinButton.on('pointerout', () => {
-            joinButton.setStyle({ color: '#00ff00' });
+        this.joinButton.on('pointerout', () => {
+            this.joinButton.setStyle({ color: '#00ff00' });
         });
 
-        joinButton.on('pointerdown', () => {
-            console.log('Unirse a sala');
+        this.joinButton.on('pointerdown', () => {
+            this.joinRoom();
         });
 
         // Volver al menú
-        const backButton = this.add.text(
+        this.backButton = this.add.text(
             width * 0.12,
             height * 0.90,
             'Volver',
@@ -93,8 +166,182 @@ this.playersText.setVisible(false);
         ).setOrigin(0.5)
             .setInteractive({ useHandCursor: true });
 
-        backButton.on('pointerdown', () => {
+        this.backButton.on('pointerdown', () => {
             this.scene.start('MenuScene');
         });
+
+        // Actualizar información de la sala
+        this.time.addEvent({
+            delay: 2000,
+            loop: true,
+            callback: () => {
+                if (this.currentRoom) {
+                    this.updateRoom();
+                }
+            }
+        });
+    }
+
+    // Crear una sala
+    async createRoom() {
+
+        const nickname = this.nicknameInput.node
+            .querySelector('#nickname').value.trim();
+
+        if (!nickname) {
+            this.messageText.setText('Introduce un nickname.');
+            return;
+        }
+
+        this.messageText.setText('Creando sala...');
+
+        try {
+
+            const response = await fetch('/api/rooms', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    sessionId: connectionManager.sessionId,
+                    nickname: nickname
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                this.messageText.setText(data.error);
+                return;
+            }
+
+            this.enterRoom(data);
+
+        } catch (error) {
+            this.messageText.setText('No se pudo conectar con el servidor.');
+            console.error(error);
+        }
+    }
+
+    // Unirse a una sala
+    async joinRoom() {
+
+        const nickname = this.nicknameInput.node
+            .querySelector('#nickname').value.trim();
+
+        const code = this.codeInput.node
+            .querySelector('#room-code').value.trim().toUpperCase();
+
+        if (!nickname || !code) {
+            this.messageText.setText('Introduce tu nickname y el código.');
+            return;
+        }
+
+        this.messageText.setText('Buscando sala...');
+
+        try {
+
+            const response = await fetch(
+                `/api/rooms/${code}/join`,
+                {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        sessionId: connectionManager.sessionId,
+                        nickname: nickname
+                    })
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                this.messageText.setText(data.error);
+                return;
+            }
+
+            this.enterRoom(data);
+
+        } catch (error) {
+            this.messageText.setText('No se pudo conectar con el servidor.');
+            console.error(error);
+        }
+    }
+
+    // Mostrar la sala
+    enterRoom(room) {
+
+        this.currentRoom = room;
+
+        this.nicknameInput.setVisible(false);
+        this.codeInput.setVisible(false);
+
+        this.createButton.setVisible(false);
+        this.joinButton.setVisible(false);
+
+        this.messageText.setText('Sala creada correctamente.');
+
+        this.roomCodeText
+            .setText(`Código: ${room.code}`)
+            .setVisible(true);
+
+        this.playersText.setVisible(true);
+
+        this.connectionText.setVisible(true);
+
+        this.showPlayers(room);
+
+        this.updateRoom();
+    }
+
+    // Mostrar los jugadores
+    showPlayers(room) {
+
+        const players = room.players
+            .map(player => player.nickname)
+            .join('\n');
+
+        this.playersText.setText(
+            `Jugadores (${room.players.length}/2):\n${players}`
+        );
+    }
+
+    // Consultar periódicamente la sala
+    async updateRoom() {
+
+        try {
+
+            const response = await fetch(
+                `/api/rooms/${this.currentRoom.code}`
+            );
+
+            if (!response.ok) {
+                this.messageText.setText('La sala ya no existe.');
+                return;
+            }
+
+            const room = await response.json();
+
+            this.currentRoom = room;
+
+            this.showPlayers(room);
+
+            if (connectionManager.live) {
+                this.connectionText
+                    .setText('Servidor: Conectado')
+                    .setColor('#00ff00');
+            } else {
+                this.connectionText
+                    .setText('Servidor: Desconectado')
+                    .setColor('#ff0000');
+            }
+
+        } catch (error) {
+            this.connectionText
+                .setText('Servidor: Desconectado')
+                .setColor('#ff0000');
+        }
     }
 }

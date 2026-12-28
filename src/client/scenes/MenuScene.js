@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { createBackground } from '../utils/Background.js';
-import { connectionManager } from '../managers/connectionManager.js';
+
 
 
 
@@ -213,25 +213,7 @@ this.backgroundMusic = this.sound.add('Main', {
 if (!this.backgroundMusic.isPlaying) {
     this.backgroundMusic.play();
 }
-this.time.addEvent({
-    delay: 500,
-    loop: true,
-    callback: () => {
-        if (connectionManager.live) {
-            this.connectionText.setText('Servidor: Conectado');
-            this.connectionText.setColor('#00ff00');
 
-            this.playersText.setText(
-                `Jugadores conectados: ${connectionManager.connected}`
-            );
-        } else {
-            this.connectionText.setText('Servidor: Desconectado');
-            this.connectionText.setColor('#ff0000');
-
-            this.playersText.setText('Jugadores conectados: --');
-        }
-    }
-});    
 }
 
     startGame()
