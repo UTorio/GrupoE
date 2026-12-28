@@ -1,17 +1,23 @@
-
 export class ConnectionManager {
     constructor() {
         this.connected = 1;
         this.live = true;
         this.sessionId = `session-${Date.now()}`;
-
-        // Nickname del jugador
         this.nickname = '';
 
-        setInterval(() => this.checkConnection(), 2000);
+        // El modo local no necesita comprobar ningún servidor.
+        this.localMode = true;
+
+        setInterval(() => {
+            if (!this.localMode) {
+                this.checkConnection();
+            }
+        }, 2000);
     }
 
     async checkConnection() {
+        if (this.localMode) return;
+
         try {
             const response = await fetch('/api/connected', {
                 method: 'POST',
@@ -22,6 +28,10 @@ export class ConnectionManager {
                     sessionId: this.sessionId
                 })
             });
+
+            if (!response.ok) {
+                throw new Error('Servidor no disponible');
+            }
 
             const data = await response.json();
 
@@ -37,8 +47,15 @@ export class ConnectionManager {
     setNickname(nickname) {
         this.nickname = nickname;
     }
+
+    setLocalMode(local) {
+        this.localMode = local;
+
+        if (local) {
+            this.connected = 1;
+            this.live = true;
+        }
+    }
 }
 
 export const connectionManager = new ConnectionManager();
-
-

@@ -32,19 +32,13 @@ new CopyWebpackPlugin({
 
   // Development server with live reload
   devServer: {
-    static: {
-      directory: path.join(__dirname, 'dist')
-    },
-    compress: true,
-    port: 3000,
-    open: true, // Opens the browser automatically
-    hot: true,
-      proxy: [
-        {
-            context: ['/api'],
-            target: 'http://localhost:8080'
-        }
-    ]
+      static: {
+          directory: path.join(__dirname, 'dist')
+      },
+      compress: true,
+      port: 3000,
+      open: true,
+      hot: true
   },
 
   // Use polling to detect changes (virtualized environments don't emit file events)
@@ -58,3 +52,5 @@ new CopyWebpackPlugin({
 
   mode: 'development'
 };
+
+
