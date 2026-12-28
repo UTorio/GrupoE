@@ -8,6 +8,14 @@ import { createBackground } from '../utils/Background.js';
 import { connectionManager } from '../managers/connectionManager.js';
 export class RunScene extends Phaser.Scene {
 
+
+init(data) {
+
+    this.player1Color = data.player1Color ?? 0x21A7C2;
+    this.player2Color = data.player2Color ?? 0xC23C21;
+
+}
+
     constructor() {
         super('RunScene');
     }
@@ -82,7 +90,7 @@ this.player1 = new Player(
         right: 'RIGHT',
         down: 'DOWN',
         object: 'L'
-    }, 0x21A7C2
+    }, this.player1Color
 );
 
 // Jugador 2: WASD
@@ -96,7 +104,7 @@ this.player2 = new Player(
         right: 'D',
         down: 'S',
         object: 'T'
-    }, 0xC23C21
+    }, this.player2Color
 );
 this.players = [this.player1, this.player2];
 // Crear mapa
