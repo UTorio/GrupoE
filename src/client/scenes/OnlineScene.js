@@ -103,11 +103,25 @@ codeElement.addEventListener('pointerdown', (event) => {
         ).setOrigin(0.5).setVisible(false);
 
         // Estado de conexión: solo visible dentro de una sala
-        this.connectionText = this.add.text(20, 20, '', {
-            fontSize: '18px',
-            color: '#00ff00'
-        })
-
+this.connectionText = this.add.text(20, 20, 'Comprobando servidor...', {
+    fontSize: '18px',
+    color: '#ffff00'
+});
+this.time.addEvent({
+    delay: 2000,
+    loop: true,
+    callback: () => {
+        if (connectionManager.live) {
+            this.connectionText
+                .setText('Servidor: Conectado')
+                .setColor('#00ff00');
+        } else {
+            this.connectionText
+                .setText('Servidor: Desconectado')
+                .setColor('#ff0000');
+        }
+    }
+});
         // Crear sala
         this.createButton = this.add.text(
             width / 2,
