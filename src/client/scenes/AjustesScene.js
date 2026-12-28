@@ -1,6 +1,6 @@
 
 import Phaser from 'phaser';
-import { createBackground } from '../utils/Background';
+import { createBackground } from '../utils/Background.js';
 export class AjustesScene extends Phaser.Scene {
 
     constructor() {
