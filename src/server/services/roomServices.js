@@ -74,9 +74,72 @@ export function createRoomServices() {
         return rooms.get(code.toUpperCase()) || null;
     }
 
+    // PUT: actualizar el nickname de un jugador
+    function updatePlayer(code, sessionId, nickname) {
+
+        const room = rooms.get(code.toUpperCase());
+
+        if (!room) {
+            return { error: 'La sala no existe' };
+        }
+
+        const player = room.players.find(
+            player => player.sessionId === sessionId
+        );
+
+        if (!player) {
+            return { error: 'El jugador no está en esta sala' };
+        }
+
+        player.nickname = nickname;
+
+        console.log('Nickname actualizado:', nickname);
+
+        return room;
+    }
+
+    // DELETE: abandonar una sala
+    function removePlayer(code, sessionId) {
+
+        const room = rooms.get(code.toUpperCase());
+
+        if (!room) {
+            return { error: 'La sala no existe' };
+        }
+
+        const playerIndex = room.players.findIndex(
+            player => player.sessionId === sessionId
+        );
+
+        if (playerIndex === -1) {
+            return { error: 'El jugador no está en esta sala' };
+        }
+
+        const nickname = room.players[playerIndex].nickname;
+
+        room.players.splice(playerIndex, 1);
+
+        console.log('Jugador abandonó la sala:', nickname);
+
+        // Si no quedan jugadores, eliminar la sala
+        if (room.players.length === 0) {
+            rooms.delete(code.toUpperCase());
+
+            console.log('Sala eliminada:', code);
+
+            return {
+                message: 'Jugador eliminado y sala eliminada'
+            };
+        }
+
+        return room;
+    }
+
     return {
         createRoom,
         joinRoom,
-        getRoom
+        getRoom,
+        updatePlayer,
+        removePlayer
     };
 }

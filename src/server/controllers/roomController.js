@@ -56,9 +56,50 @@ export function createRoomController(roomService) {
         res.json(room);
     }
 
+    // PUT: actualizar nickname
+    function update(req, res) {
+
+        const { nickname } = req.body;
+        const { code, sessionId } = req.params;
+
+        if (!nickname || !nickname.trim()) {
+            return res.status(400).json({
+                error: 'El nickname no puede estar vacío'
+            });
+        }
+
+        const result = roomService.updatePlayer(
+            code,
+            sessionId,
+            nickname.trim()
+        );
+
+        if (result.error) {
+            return res.status(404).json(result);
+        }
+
+        res.json(result);
+    }
+
+    // DELETE: abandonar una sala
+    function remove(req, res) {
+
+        const { code, sessionId } = req.params;
+
+        const result = roomService.removePlayer(code, sessionId);
+
+        if (result.error) {
+            return res.status(404).json(result);
+        }
+
+        res.json(result);
+    }
+
     return {
         create,
         join,
-        get
+        get,
+        update,
+        remove
     };
 }

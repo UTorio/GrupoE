@@ -11,8 +11,15 @@ export function createRoomRouter(roomController) {
     // Unirse a una sala
     router.post('/:code/join', roomController.join);
 
+    // Actualizar nickname
+    router.put('/:code/players/:sessionId', roomController.update);
+
+    // Abandonar sala
+    router.delete('/:code/players/:sessionId', roomController.remove);
+
     // Consultar sala
     router.get('/:code', roomController.get);
 
     return router;
 }
+

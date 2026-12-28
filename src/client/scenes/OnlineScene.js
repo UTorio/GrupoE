@@ -183,8 +183,8 @@ this.time.addEvent({
             .setInteractive({ useHandCursor: true });
 
         this.backButton.on('pointerdown', () => {
-            this.scene.start('MenuScene');
-        });
+    this.leaveRoom();
+});
 
         // Actualizar información de la sala
         this.time.addEvent({
@@ -359,4 +359,27 @@ this.time.addEvent({
                 .setColor('#ff0000');
         }
     }
+    async leaveRoom() {
+
+    if (this.currentRoom) {
+
+        try {
+            const response = await fetch(
+                `/api/rooms/${this.currentRoom.code}/players/${connectionManager.sessionId}`,
+                {
+                    method: 'DELETE'
+                }
+            );
+
+            if (!response.ok) {
+                console.error('No se pudo abandonar la sala.');
+            }
+
+        } catch (error) {
+            console.error('Error al abandonar la sala:', error);
+        }
+    }
+
+    this.scene.start('MenuScene');
+}
 }
