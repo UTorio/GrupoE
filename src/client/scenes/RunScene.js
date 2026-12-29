@@ -33,6 +33,8 @@ init(data) {
     this.load.audio('Start', '/assets/audio/Fairy_Lab_Run__Countdown.wav');
     this.load.audio('Disparo', '/assets/audio/Fairy_Lab_Run__Disparo.wav');
     
+    this.load.image('turbo', 'img/Powerups/Bebida.png');
+
     // Animación de correr: 6 fotogramas
     for (let i = 1; i <= 6; i++) {
         this.load.image(

@@ -1,4 +1,3 @@
-
 export class Item {
 
     constructor(name, icon) {
@@ -17,20 +16,16 @@ export class Item {
 export class TurboItem extends Item {
 
     constructor() {
-        super('Turbo', '⚡');
+        super('Turbo', 'turbo');
     }
 
     use(player) {
 
         const body = player.sprite.body;
 
-        // Dirección hacia la que mira el jugador
         const direction = player.facing || 1;
 
-        // Impulso horizontal
         body.setVelocityX(direction * 3550);
-
-        // Pequeño impulso vertical
         body.setVelocityY(-400);
 
     }
@@ -40,7 +35,5 @@ export class TurboItem extends Item {
 
 // POOL DE OBJETOS
 export const itemPool = [
-
     () => new TurboItem()
-
 ];

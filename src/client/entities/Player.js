@@ -308,16 +308,12 @@ this.sprite.setFlipX(this.facing === -1);
     this.item = item;
 
     // Crear icono encima del jugador
-    this.itemIcon = this.scene.add.text(
+    this.itemIcon = this.scene.add.image(
         this.sprite.x,
         this.sprite.y - 40,
-        item.icon,
-        {
-            fontSize: '28px',
-            color: '#ffffff'
-        }
+        item.icon
     );
-
+    this.itemIcon.setDisplaySize(32, 32);
     this.itemIcon.setOrigin(0.5);
     this.itemIcon.setDepth(100);
 
