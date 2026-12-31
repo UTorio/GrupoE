@@ -20,14 +20,7 @@ export class TurboItem extends Item {
     }
 
     use(player) {
-
-        const body = player.sprite.body;
-
-        const direction = player.facing || 1;
-
-        body.setVelocityX(direction * 3550);
-        body.setVelocityY(-400);
-
+        player.applySpeedBoost(5000, 1.8);
     }
 
 }

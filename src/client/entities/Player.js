@@ -45,6 +45,10 @@ this.sprite.body.setSize(84, 333, true);
         this.slowUntil = 0;
         this.slowMultiplier = 2;
 
+        //Boosts
+        this.speedBoostUntil = 0;
+        this.speedMultiplier = 1;
+
         // Configuración del empuje
         this.pushRadius = 90;
         this.pushForce = 600;
@@ -97,9 +101,18 @@ update() {
 
     // Calcular velocidad máxima
     let currentSpeed = this.baseSpeed;
+    let currentAcceleration = this.acceleration;
 
+    // Penalización de velocidad
     if (this.scene.time.now < this.slowUntil) {
         currentSpeed *= this.slowMultiplier;
+        currentAcceleration *= this.slowMultiplier;
+    }
+
+    // Aumento de velocidad
+    if (this.scene.time.now < this.speedBoostUntil) {
+        currentSpeed *= this.speedMultiplier;
+        currentAcceleration *= this.speedMultiplier;
     }
 
         // Comprobar si está recibiendo un empujón
@@ -122,13 +135,13 @@ update() {
     }
     else if (this.controls.left.isDown) {
 
-        body.setAccelerationX(-this.acceleration);
+        body.setAccelerationX(-currentAcceleration);
         this.facing = -1;
 
     }
     else if (this.controls.right.isDown) {
 
-        body.setAccelerationX(this.acceleration);
+        body.setAccelerationX(currentAcceleration);
         this.facing = 1;
 
     }
@@ -305,6 +318,15 @@ this.sprite.setFlipX(this.facing === -1);
         this.slowMultiplier = multiplier;
 
     }
+
+    applySpeedBoost(duration, multiplier) {
+    this.speedBoostUntil = Math.max(
+        this.speedBoostUntil,
+        this.scene.time.now + duration
+    );
+    this.speedMultiplier = multiplier;
+    }
+
 
     giveItem(item) {
 
