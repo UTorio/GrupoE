@@ -71,6 +71,19 @@ this.sprite.body.setSize(84, 333, true);
         // Objeto que lleva el jugador
         this.item = null;
 
+        //ejcuo
+        this.hasShield = false;
+        this.shieldUntil = 0;
+        // Efecto visual del escudo
+        this.shieldVisual = this.scene.add.circle(
+            x, y, 42,
+            0x00ccff, 0.18
+        );
+
+        this.shieldVisual.setStrokeStyle(3, 0x66eeff, 0.8);
+        this.shieldVisual.setDepth(90);
+        this.shieldVisual.setVisible(false);
+
         // Icono del objeto
         this.itemIcon = null;
 
@@ -197,6 +210,20 @@ update() {
         );
     }
 
+    // Actualizar visual del escudo
+    if (this.shieldVisual) {
+        this.shieldVisual.setPosition(
+            this.sprite.x,
+            this.sprite.y
+        );
+
+        this.shieldVisual.setVisible(
+            this.hasShield &&
+            this.scene.time.now < this.shieldUntil
+        );
+    }
+
+
     // GIRAR PERSONAJE
     this.sprite.setFlipX(this.facing === -1);
 
@@ -228,6 +255,14 @@ update() {
     applyKnockback(forceX, forceY) {
 
         const body = this.sprite.body;
+
+        // El escudo bloquea el próximo empujón
+        if (this.hasShield && this.scene.time.now < this.shieldUntil) {
+            this.hasShield = false;
+            this.shieldUntil = 0;
+            this.shieldVisual.setVisible(false);
+            return;
+        }
 
         // Desactivar aceleración y rozamiento durante el empujón
         body.setAccelerationX(0);
@@ -309,6 +344,14 @@ this.sprite.setFlipX(this.facing === -1);
 
     applySlow(duration, multiplier) {
 
+        // El escudo bloquea la próxima penalización
+        if (this.hasShield && this.scene.time.now < this.shieldUntil) {
+            this.hasShield = false;
+            this.shieldUntil = 0;
+            this.shieldVisual.setVisible(false);
+            return;
+        }
+
         // Evitar reiniciar la penalización mientras está activa
         if (this.scene.time.now < this.slowUntil) {
             return;
@@ -330,40 +373,49 @@ this.sprite.setFlipX(this.facing === -1);
 
     giveItem(item) {
 
-    // No recoger si ya tenemos uno
-    if (this.item !== null) return;
+        // No recoger si ya tenemos uno
+        if (this.item !== null) return;
 
-    this.item = item;
+        this.item = item;
 
-    // Crear icono encima del jugador
-    this.itemIcon = this.scene.add.image(
-        this.sprite.x,
-        this.sprite.y - 40,
-        item.icon
-    );
-    this.itemIcon.setDisplaySize(32, 32);
-    this.itemIcon.setOrigin(0.5);
-    this.itemIcon.setDepth(100);
+        // Crear icono encima del jugador
+        this.itemIcon = this.scene.add.image(
+            this.sprite.x,
+            this.sprite.y - 40,
+            item.icon
+        );
+        this.itemIcon.setDisplaySize(32, 32);
+        this.itemIcon.setOrigin(0.5);
+        this.itemIcon.setDepth(100);
 
-}
-
-
-useItem() {
-
-    // Comprobar si tenemos objeto
-    if (this.item === null) return;
-
-    // Activar efecto
-    this.item.use(this);
-
-    // Eliminar icono
-    if (this.itemIcon) {
-        this.itemIcon.destroy();
-        this.itemIcon = null;
     }
 
-    // Vaciar inventario
-    this.item = null;
 
-}
+    useItem() {
+
+        // Comprobar si tenemos objeto
+        if (this.item === null) return;
+
+        // Activar efecto
+        this.item.use(this);
+
+        // Eliminar icono
+        if (this.itemIcon) {
+            this.itemIcon.destroy();
+            this.itemIcon = null;
+        }
+
+        // Vaciar inventario
+        this.item = null;
+
+    }
+
+    activateShield() {
+        this.hasShield = true;
+
+        // Caducidad del escudo
+        this.shieldUntil = this.scene.time.now + 5000;
+    }
+
+
 }

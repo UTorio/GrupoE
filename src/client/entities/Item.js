@@ -12,7 +12,7 @@ export class Item {
 }
 
 
-// OBJETO DE PRUEBA: TURBO
+// OBJETO TURBO
 export class TurboItem extends Item {
 
     constructor() {
@@ -25,8 +25,22 @@ export class TurboItem extends Item {
 
 }
 
+// OBJETO Escudo
+export class ShieldItem extends Item {
+
+    constructor() {
+        super('Escudo', 'escudo');
+    }
+
+    use(player) {
+        player.activateShield();
+    }
+
+}
+
 
 // POOL DE OBJETOS
 export const itemPool = [
-    () => new TurboItem()
+    () => new TurboItem(),
+    () => new ShieldItem()
 ];
