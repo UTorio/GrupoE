@@ -20,6 +20,9 @@ export function createRoomRouter(roomController) {
     // Consultar sala
     router.get('/:code', roomController.get);
 
+    // Iniciar partida
+router.post('/:code/start', roomController.start);
+
     return router;
 }
 

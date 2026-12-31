@@ -6,6 +6,7 @@ import { RunScene } from './scenes/RunScene.js';
 import { TutorialScene } from './scenes/TutorialScene.js';
 import { AjustesScene } from './scenes/AjustesScene.js';
 import { OnlineScene } from './scenes/OnlineScene.js';
+import {RunSceneOnline} from  './scenes/RunSceneOnline.js'
 
 const config = {
     type: Phaser.AUTO,
@@ -36,7 +37,8 @@ const config = {
         RunScene,
         TutorialScene,
         AjustesScene,
-        OnlineScene
+        OnlineScene,
+        RunSceneOnline
     ]
 };
 

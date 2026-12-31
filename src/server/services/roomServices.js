@@ -29,15 +29,17 @@ export function createRoomServices() {
 
         const code = generateCode();
 
-        const room = {
-            code: code,
-            players: [
-                {
-                    sessionId: sessionId,
-                    nickname: nickname
-                }
-            ]
-        };
+       const room = {
+    code: code,
+    hostSessionId: sessionId,
+    started: false,
+    players: [
+        {
+            sessionId: sessionId,
+            nickname: nickname
+        }
+    ]
+};
 
         rooms.set(code, room);
 
@@ -58,6 +60,9 @@ export function createRoomServices() {
         if (room.players.length >= 2) {
             return { error: 'La sala está llena' };
         }
+        if (room.started) {
+    return { error: 'La partida ya ha comenzado' };
+}
 
         room.players.push({
             sessionId: sessionId,
@@ -73,6 +78,33 @@ export function createRoomServices() {
     function getRoom(code) {
         return rooms.get(code.toUpperCase()) || null;
     }
+    // Iniciar una partida
+function startRoom(code, sessionId) {
+
+    const room = rooms.get(code.toUpperCase());
+
+    if (!room) {
+        return { error: 'La sala no existe' };
+    }
+
+    if (room.hostSessionId !== sessionId) {
+        return { error: 'Solo el anfitrión puede iniciar la partida' };
+    }
+
+    if (room.players.length !== 2) {
+        return { error: 'Se necesitan dos jugadores para empezar' };
+    }
+
+    if (room.started) {
+        return { error: 'La partida ya ha comenzado' };
+    }
+
+    room.started = true;
+
+    console.log('Partida iniciada:', code);
+
+    return room;
+}
 
     // PUT: actualizar el nickname de un jugador
     function updatePlayer(code, sessionId, nickname) {
@@ -140,6 +172,7 @@ export function createRoomServices() {
         joinRoom,
         getRoom,
         updatePlayer,
-        removePlayer
+        removePlayer,
+        startRoom
     };
 }

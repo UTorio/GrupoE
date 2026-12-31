@@ -101,6 +101,35 @@ codeElement.addEventListener('pointerdown', (event) => {
                 align: 'center'
             }
         ).setOrigin(0.5).setVisible(false);
+        // Botón para iniciar la partida
+this.startButton = this.add.text(
+    width / 2,
+    height * 0.56,
+    'INICIAR PARTIDA',
+    {
+        fontSize: '32px',
+        color: '#00ff00',
+        fontStyle: 'bold'
+    }
+)
+.setOrigin(0.5)
+.setInteractive({ useHandCursor: true })
+.setVisible(false);
+
+this.startButton.on('pointerover', () => {
+    this.startButton.setStyle({ color: '#ffff00' });
+});
+
+this.startButton.on('pointerout', () => {
+    this.startButton.setStyle({ color: '#00ff00' });
+});
+
+this.startButton.on('pointerdown', () => {
+    this.requestStartGame();
+});
+
+// Evitar iniciar varias veces la misma partida
+this.startingOnlineGame = false;
 
         // Estado de conexión: solo visible dentro de una sala
 this.connectionText = this.add.text(20, 20, 'Comprobando servidor...', {
@@ -311,17 +340,34 @@ this.time.addEvent({
         this.updateRoom();
     }
 
-    // Mostrar los jugadores
-    showPlayers(room) {
 
-        const players = room.players
-            .map(player => player.nickname)
-            .join('\n');
+   // Mostrar los jugadores
+showPlayers(room) {
 
-        this.playersText.setText(
-            `Jugadores (${room.players.length}/2):\n${players}`
-        );
+    const players = room.players
+        .map(player => player.nickname)
+        .join('\n');
+
+    this.playersText.setText(
+        `Jugadores (${room.players.length}/2):\n${players}`
+    );
+
+    // Solo el anfitrión puede iniciar
+    const isHost =
+        room.hostSessionId === connectionManager.sessionId;
+
+    // Solo se puede iniciar cuando hay dos jugadores
+    const canStart =
+        isHost &&
+        room.players.length === 2 &&
+        !room.started;
+
+    if (canStart) {
+        this.startButton.setVisible(true);
+    } else {
+        this.startButton.setVisible(false);
     }
+}
 
     // Consultar periódicamente la sala
     async updateRoom() {
@@ -342,6 +388,12 @@ this.time.addEvent({
             this.currentRoom = room;
 
             this.showPlayers(room);
+            // Si el servidor ha iniciado la partida,
+// este cliente también debe entrar.
+if (room.started) {
+    this.startOnlineGame(room);
+    return;
+}
 
             if (connectionManager.live) {
                 this.connectionText
@@ -359,6 +411,54 @@ this.time.addEvent({
                 .setColor('#ff0000');
         }
     }
+// Solicitar al servidor que inicie la partida
+async requestStartGame() {
+
+    if (!this.currentRoom || this.startingOnlineGame) {
+        return;
+    }
+
+    this.messageText.setText('Iniciando partida...');
+
+    try {
+
+        const response = await fetch(
+            `/api/rooms/${this.currentRoom.code}/start`,
+            {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    sessionId: connectionManager.sessionId
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            this.messageText.setText(data.error);
+            return;
+        }
+
+        this.currentRoom = data;
+
+        // El anfitrión también puede entrar directamente
+        this.startOnlineGame(data);
+
+    } catch (error) {
+
+        this.messageText.setText(
+            'No se pudo iniciar la partida.'
+        );
+
+        console.error(error);
+    }
+}
+
+
+
     async leaveRoom() {
 
     if (this.currentRoom) {
@@ -381,5 +481,35 @@ this.time.addEvent({
     }
 
     this.scene.start('MenuScene');
+}
+// Entrar en la partida online
+startOnlineGame(room) {
+
+    // Evitar cambios de escena repetidos
+    if (this.startingOnlineGame) {
+        return;
+    }
+
+    const playerIndex = room.players.findIndex(
+        player => player.sessionId === connectionManager.sessionId
+    );
+
+    // Comprobar que seguimos perteneciendo a la sala
+    if (playerIndex === -1) {
+        return;
+    }
+
+    this.startingOnlineGame = true;
+
+    const playerNumber = playerIndex + 1;
+
+    console.log('Iniciando partida online');
+    console.log('Jugador asignado:', playerNumber);
+
+    this.scene.start('RunSceneOnline', {
+        roomCode: room.code,
+        sessionId: connectionManager.sessionId,
+        playerNumber: playerNumber
+    });
 }
 }

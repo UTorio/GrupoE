@@ -31,24 +31,7 @@ preload()
 const height = this.scale.height;
 
 
-// Campo para introducir el nickname
-this.nicknameInput = this.add.dom(
-    width / 2,
-    height * 0.18
-).createFromHTML(`
-    <input
-        type="text"
-        id="nickname"
-        placeholder="Introduce tu nickname"
-        maxlength="16"
-        style="
-            font-size: 20px;
-            padding: 8px;
-            width: 220px;
-            text-align: center;
-        "
-    >
-`);
+
 
 
 const colors = {
@@ -166,9 +149,10 @@ const onlineBtn = this.add.text(width / 2, height * 0.425, 'Online', {
     })
     .on('pointerout', () => onlineBtn.setStyle({ color: '#00ff00' }))
     .on('pointerdown', () => {
+         connectionManager.setLocalMode(false);
         this.sound.play('Click', { volume: 0.1 });
         this.scene.start('OnlineScene');
-        connectionManager.setLocalMode(false);
+       
     });
 
 

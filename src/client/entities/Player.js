@@ -280,6 +280,12 @@ update() {
                     forceX,
                     forceY - this.pushUpForce
                 );
+                // Sincronizar el empujón si estamos jugando online
+if (this.scene.sendKnockback) {
+
+    this.scene.sendKnockback(forceX,     forceY - this.pushUpForce);
+
+}
 
             }
 

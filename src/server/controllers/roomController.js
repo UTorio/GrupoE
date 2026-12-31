@@ -55,7 +55,26 @@ export function createRoomController(roomService) {
 
         res.json(room);
     }
+// Iniciar una partida
+function start(req, res) {
 
+    const { code } = req.params;
+    const { sessionId } = req.body;
+
+    if (!sessionId) {
+        return res.status(400).json({
+            error: 'Falta el sessionId'
+        });
+    }
+
+    const result = roomService.startRoom(code, sessionId);
+
+    if (result.error) {
+        return res.status(400).json(result);
+    }
+
+    res.json(result);
+}
     // PUT: actualizar nickname
     function update(req, res) {
 
@@ -100,6 +119,7 @@ export function createRoomController(roomService) {
         join,
         get,
         update,
-        remove
+        remove,
+        start
     };
 }
