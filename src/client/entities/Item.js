@@ -38,9 +38,23 @@ export class ShieldItem extends Item {
 
 }
 
+// Pesas
+export class WeightsItem extends Item {
+
+    constructor() {
+        super('Pesas', 'pesicas');
+    }
+
+    use(player) {
+        player.activateWeights();
+    }
+
+}
+
 
 // POOL DE OBJETOS
 export const itemPool = [
     () => new TurboItem(),
-    () => new ShieldItem()
+    () => new ShieldItem(),
+    () => new WeightsItem()
 ];

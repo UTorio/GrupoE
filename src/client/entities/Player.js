@@ -223,6 +223,9 @@ update() {
         );
     }
 
+    // Efecto de pesas
+    this.weightsUntil = 0;
+    this.weightsPushMultiplier = 1;
 
     // GIRAR PERSONAJE
     this.sprite.setFlipX(this.facing === -1);
@@ -261,6 +264,10 @@ update() {
             this.hasShield = false;
             this.shieldUntil = 0;
             this.shieldVisual.setVisible(false);
+            return;
+        }
+
+        if (this.scene.time.now < this.weightsUntil) {
             return;
         }
 
@@ -320,8 +327,8 @@ update() {
                 // Dirección del empuje
                 const angle = Math.atan2(dy, dx);
 
-                const forceX = Math.cos(angle) * this.pushForce;
-                const forceY = Math.sin(angle) * this.pushForce;
+                const forceX = Math.cos(angle) * this.pushForce * this.weightsPushMultiplier;
+                const forceY = Math.sin(angle) * this.pushForce * this.weightsPushMultiplier;
 
                 // Aplicar impulso al rival
                 player.applyKnockback(
@@ -413,9 +420,17 @@ this.sprite.setFlipX(this.facing === -1);
     activateShield() {
         this.hasShield = true;
 
-        // Caducidad del escudo
         this.shieldUntil = this.scene.time.now + 5000;
     }
 
+activateWeights() {
+
+    this.weightsUntil = this.scene.time.now + 10000;
+    this.weightsPushMultiplier = 2;
+
+    console.log("PESAS ACTIVADAS");
+    console.log("Hasta:", this.weightsUntil);
+
+}
 
 }

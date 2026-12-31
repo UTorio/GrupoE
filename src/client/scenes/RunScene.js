@@ -35,6 +35,7 @@ init(data) {
     
     this.load.image('turbo', 'img/Powerups/Bebida.png');
     this.load.image('escudo', 'img/Powerups/Escudo.png');
+    this.load.image('pesicas', 'img/Powerups/Pesas.png');
 
     // Animación de correr: 6 fotogramas
     for (let i = 1; i <= 6; i++) {
