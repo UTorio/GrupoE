@@ -166,7 +166,7 @@ update() {
 
     // Limitar velocidad
     if (inKnockback) {
-    body.setMaxVelocity(900, 1000);
+    body.setMaxVelocity(4000, 8000);
     }
     else {
         body.setMaxVelocity(currentSpeed * 2, 1000);
@@ -259,7 +259,10 @@ update() {
 
         const body = this.sprite.body;
 
-        // El escudo bloquea el próximo empujón
+        console.log("RECIBIENDO EMPUJÓN");
+        console.log("Pesas activas:", this.scene.time.now < this.weightsUntil);
+
+        // Escudo
         if (this.hasShield && this.scene.time.now < this.shieldUntil) {
             this.hasShield = false;
             this.shieldUntil = 0;
@@ -267,23 +270,21 @@ update() {
             return;
         }
 
-        if (this.scene.time.now < this.weightsUntil) {
+        // Inmunidad de las pesas
+        if (Date.now() < this.weightsUntil) {
+            console.log("EMPUJÓN ANULADO");
             return;
         }
 
-        // Desactivar aceleración y rozamiento durante el empujón
         body.setAccelerationX(0);
         body.setDragX(0);
 
-        // Activar estado de knockback
         this.knockbackUntil =
             this.scene.time.now + this.knockbackDuration;
 
         this.wasKnockedBack = true;
 
-        // Aplicar impulso
         body.setVelocity(forceX, forceY);
-
     }
 
     push() {
@@ -324,23 +325,29 @@ update() {
             // Comprobar si está dentro del radio
             if (distance <= this.pushRadius) {
 
+                // Comprobar si tenemos las pesas activas
+                const weightsActive = Date.now() < this.weightsUntil;
+
+                const multiplier = weightsActive ? 2 : 1;
+
                 // Dirección del empuje
                 const angle = Math.atan2(dy, dx);
 
-                const forceX = Math.cos(angle) * this.pushForce * this.weightsPushMultiplier;
-                const forceY = Math.sin(angle) * this.pushForce * this.weightsPushMultiplier;
+                const forceX = Math.cos(angle) * this.pushForce * multiplier;
+                const forceY = Math.sin(angle) * this.pushForce * multiplier;
 
-                // Aplicar impulso al rival
+                console.log("POTENCIA DEL EMPUJE:", multiplier);
+
                 player.applyKnockback(
                     forceX,
-                    forceY - this.pushUpForce
+                    forceY - this.pushUpForce * multiplier
                 );
                 // Sincronizar el empujón si estamos jugando online
-if (this.scene.sendKnockback) {
+        if (this.scene.sendKnockback) {
 
-    this.scene.sendKnockback(forceX,     forceY - this.pushUpForce);
+            this.scene.sendKnockback(forceX,     forceY - this.pushUpForce);
 
-}
+        }
 
             }
 
@@ -425,7 +432,7 @@ this.sprite.setFlipX(this.facing === -1);
 
 activateWeights() {
 
-    this.weightsUntil = this.scene.time.now + 10000;
+    this.weightsUntil = Date.now() + 10000;
     this.weightsPushMultiplier = 2;
 
     console.log("PESAS ACTIVADAS");
